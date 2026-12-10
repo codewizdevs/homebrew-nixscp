@@ -1,0 +1,48 @@
+name: Update cask from the latest release
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Look up the latest NixSCP release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh release view --repo codewizdevs/nixscp --json tagName -q .tagName)
+          VERSION="${TAG#v}"
+          CURRENT=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/nixscp.rb)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+          echo "Latest release: $VERSION, cask: $CURRENT"
+
+      - name: Update the cask
+        if: steps.release.outputs.version != steps.release.outputs.current
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          URL="https://github.com/codewizdevs/nixscp/releases/download/v$VERSION/NixSCP-$VERSION-macos-universal.dmg"
+          mkdir -p dl && curl -fsSL -o dl/app.dmg "$URL"
+          SHA=$(sha256sum dl/app.dmg | cut -d' ' -f1)
+          # GitHub's digest of the uploaded asset must agree with what we downloaded
+          DIGEST=$(gh release view "v$VERSION" --repo codewizdevs/nixscp --json assets \
+            -q ".assets[] | select(.name == \"NixSCP-$VERSION-macos-universal.dmg\") | .digest")
+          test "$DIGEST" = "sha256:$SHA"
+          rm -rf dl
+          sed -i "s/^  version \".*\"$/  version \"$VERSION\"/; s/^  sha256 \".*\"$/  sha256 \"$SHA\"/" Casks/nixscp.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "nixscp $VERSION"
+          git push

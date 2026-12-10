@@ -1,0 +1,45 @@
+name: Test cask
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Register this checkout as the tap
+        run: |
+          TAPS="$(brew --repository)/Library/Taps/codewizdevs"
+          mkdir -p "$TAPS"
+          ln -s "$GITHUB_WORKSPACE" "$TAPS/homebrew-nixscp"
+          brew tap
+
+      - name: Style and audit
+        run: |
+          brew style codewizdevs/nixscp
+          brew audit --cask --online --strict codewizdevs/nixscp/nixscp
+
+      - name: Install
+        run: brew install --cask --no-quarantine codewizdevs/nixscp/nixscp
+
+      - name: Check the installed app and commands
+        run: |
+          test -d /Applications/NixSCP.app
+          codesign --verify --deep --strict /Applications/NixSCP.app
+          which nixscp nixscp-cli
+          nixscp --help | head -5
+          nixscp-cli /help | head -3
+          nixscp-cli /ini=nul /info | grep -q 'OpenSSL'
+
+      - name: Uninstall
+        run: |
+          brew uninstall --cask --zap codewizdevs/nixscp/nixscp
+          test ! -e /Applications/NixSCP.app
+
+      - name: Livecheck
+        run: brew livecheck --cask codewizdevs/nixscp/nixscp
