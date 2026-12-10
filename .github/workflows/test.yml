@@ -17,6 +17,7 @@ jobs:
           TAPS="$(brew --repository)/Library/Taps/codewizdevs"
           mkdir -p "$TAPS"
           ln -s "$GITHUB_WORKSPACE" "$TAPS/homebrew-nixscp"
+          brew trust codewizdevs/nixscp
           brew tap
 
       - name: Style and audit
@@ -34,7 +35,7 @@ jobs:
           which nixscp nixscp-cli
           nixscp --help | head -5
           nixscp-cli /help | head -3
-          nixscp-cli /ini=nul /info | grep -q 'OpenSSL'
+          grep -q OpenSSL <<<"$(nixscp-cli /ini=nul /info)"
 
       - name: Uninstall
         run: |

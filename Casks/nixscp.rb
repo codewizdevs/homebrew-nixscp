@@ -12,7 +12,7 @@ cask "nixscp" do
     strategy :github_latest
   end
 
-  depends_on macos: ">= :monterey"
+  depends_on macos: :monterey
 
   app "NixSCP.app"
   binary "#{appdir}/NixSCP.app/Contents/MacOS/NixSCP", target: "nixscp"
