@@ -25,10 +25,9 @@ cask "nixscp" do
   ]
 
   caveats <<~EOS
-    NixSCP is not notarized by Apple yet, so macOS blocks the first start unless
-    the app was installed with:
-      brew install --cask --no-quarantine nixscp
-    Otherwise right-click NixSCP in Applications and choose Open, then Open again,
-    or run: xattr -dr com.apple.quarantine "#{appdir}/NixSCP.app"
+    NixSCP is not notarized by Apple yet, so macOS blocks the first start.
+    Right-click NixSCP in Applications and choose Open, then Open again, or run:
+      xattr -dr com.apple.quarantine "#{appdir}/NixSCP.app"
+    The nixscp and nixscp-cli commands work from the Terminal as they are.
   EOS
 end
