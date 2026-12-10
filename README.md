@@ -6,9 +6,12 @@ with the WinSCP interface, for macOS (Apple Silicon and Intel, macOS 12 or newer
 ## Install
 
 ```bash
-brew tap codewizdevs/nixscp
-brew install --cask --no-quarantine nixscp
+brew install --cask --no-quarantine codewizdevs/nixscp/nixscp
 ```
+
+The full name `codewizdevs/nixscp/nixscp` adds this tap and, since Homebrew 6 requires trust for third-party taps,
+trusts just this cask. If you prefer to tap first, run `brew tap codewizdevs/nixscp` and then
+`brew trust --cask codewizdevs/nixscp/nixscp` before `brew install --cask --no-quarantine nixscp`.
 
 The cask installs `NixSCP.app` into Applications and puts the `nixscp` and `nixscp-cli` commands on your `PATH`.
 
