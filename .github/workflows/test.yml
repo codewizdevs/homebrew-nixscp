@@ -30,11 +30,14 @@ jobs:
           brew audit --cask --online --strict codewizdevs/nixscp/nixscp
 
       - name: Install
-        run: brew install --cask --no-quarantine codewizdevs/nixscp/nixscp
+        run: brew install --cask codewizdevs/nixscp/nixscp
 
       - name: Check the installed app and commands
         run: |
           test -d /Applications/NixSCP.app
+          echo '--- quarantine attribute (empty = none):'; xattr -l /Applications/NixSCP.app || true
+          echo '--- Gatekeeper assessment:'; spctl --assess --type execute -vv /Applications/NixSCP.app || true
+          xattr -l /Applications/NixSCP.app/Contents/MacOS/NixSCP || true
           codesign --verify --deep --strict /Applications/NixSCP.app
           which nixscp nixscp-cli
           nixscp --help | head -5
