@@ -1,6 +1,6 @@
 cask "nixscp" do
-  version "1.3.5"
-  sha256 "82da6d0a7b30cd9acb26f29fa65f8b33173dfedbdd509c393f95c29c525661cb"
+  version "1.3.6"
+  sha256 "78a871ab61b48498390b19b34d794a72200500b9ae4b6586afa072ceff64bc0a"
 
   url "https://github.com/codewizdevs/nixscp/releases/download/v#{version}/NixSCP-#{version}-macos-universal.dmg"
   name "NixSCP"
